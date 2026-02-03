@@ -1,11 +1,12 @@
 import pandas as pd
 import numpy as np
+import os
 
 # --- File Paths ---
 # Define file paths for clarity and easier modification
-SCREENER_PATH = '/Users/ashwinraghavan/Downloads/query-results.csv'
-BSE_MAPPING_PATH = 'bse_mapping.csv'
-OUTPUT_PATH = '/Users/ashwinraghavan/Downloads/Weekend.txt'
+SCREENER_PATH = os.path.expanduser('~/Documents/Trading/query-results.csv')
+BSE_MAPPING_PATH = os.path.expanduser('~/Documents/Trading/bse_mapping.csv')
+OUTPUT_PATH = os.path.expanduser('~/Documents/Trading/Weekend.txt')
 
 # --- Step 1: Read and Prepare Screener Data ---
 # Read the main data. Specify 'BSE Code' as string to prevent float/merge errors.
@@ -36,12 +37,12 @@ merged_df = screener_df.merge(bse_mapping_cols,
                               how='left')
 
 # --- Step 4: Clean and Standardize Data for Output ---
-# Convert 'NSE Code' to string and replace 'nan' with an empty string.
-merged_df['NSE Code'] = merged_df['NSE Code'].astype(str).replace('nan', '', regex=False)
+# Convert 'NSE Code' to string and handle missing values.
+merged_df['NSE Code'] = merged_df['NSE Code'].fillna('').astype(str).replace('nan', '', regex=False)
 
 # Fill any missing values for 'Security Id' and 'Security Code' with an empty string.
-merged_df['Security Id'] = merged_df['Security Id'].fillna('')
-merged_df['Security Code'] = merged_df['Security Code'].fillna('')
+merged_df['Security Id'] = merged_df['Security Id'].fillna('').astype(str)
+merged_df['Security Code'] = merged_df['Security Code'].fillna('').astype(str)
 
 # **CRITICAL CHANGE: Filter out rows where both NSE Code and Security Id are missing.**
 # We use a boolean mask to keep rows where EITHER code is NOT an empty string.
@@ -51,8 +52,8 @@ merged_df = merged_df[(merged_df['NSE Code'] != '') | (merged_df['Security Id'] 
 # --- Step 5: Get User Input and Define Output Logic ---
 try:
     output_type = int(input("Enter 1 for TradingView output, 2 for Google Finance output, or 3 for Yahoo Finance output: "))
-except ValueError:
-    print("Invalid input. Defaulting to TradingView output (1).")
+except (ValueError, EOFError):
+    print("Invalid or missing input. Defaulting to TradingView output (1).")
     output_type = 1
 
 def create_output_row(row, output_type):
