@@ -1,23 +1,44 @@
 import pandas as pd
 import numpy as np
 
+import os
+import sys
+
 # --- File Paths ---
 # Define file paths for clarity and easier modification
-SCREENER_PATH = '/Users/ashwinraghavan/Downloads/query-results.csv'
+SCREENER_PATH = 'query-results.csv'
 BSE_MAPPING_PATH = 'bse_mapping.csv'
-OUTPUT_PATH = '/Users/ashwinraghavan/Downloads/Weekend.txt'
+OUTPUT_PATH = 'Weekend.txt'
 
 # --- Step 1: Read and Prepare Screener Data ---
+# Check if file exists
+if not os.path.exists(SCREENER_PATH):
+    print(f"Error: Screener data file not found at {SCREENER_PATH}")
+    print("Please ensure 'query-results.csv' is in the same directory as this script.")
+    sys.exit(1)
+
 # Read the main data. Specify 'BSE Code' as string to prevent float/merge errors.
-screener_df = pd.read_csv(SCREENER_PATH, dtype={'BSE Code': str})
+try:
+    screener_df = pd.read_csv(SCREENER_PATH, dtype={'BSE Code': str})
+except UnicodeDecodeError:
+    # Fallback to latin-1 encoding if utf-8 fails
+    screener_df = pd.read_csv(SCREENER_PATH, dtype={'BSE Code': str}, encoding='latin-1')
 
 # Select and sort by Market Capitalization
 screener_df = screener_df[['Name', 'BSE Code', 'NSE Code', 'Market Capitalization']]
 screener_df = screener_df.sort_values(by='Market Capitalization', ascending=False)
 
 # --- Step 2: Read, Filter, and Prepare BSE Mapping Data ---
+# Check if file exists
+if not os.path.exists(BSE_MAPPING_PATH):
+    print(f"Error: BSE mapping file not found at {BSE_MAPPING_PATH}")
+    sys.exit(1)
+
 # Read the mapping file. Specify 'Security Code' as string.
-bse_mapping_df = pd.read_csv(BSE_MAPPING_PATH, dtype={'Security Code': str})
+try:
+    bse_mapping_df = pd.read_csv(BSE_MAPPING_PATH, dtype={'Security Code': str})
+except UnicodeDecodeError:
+    bse_mapping_df = pd.read_csv(BSE_MAPPING_PATH, dtype={'Security Code': str}, encoding='latin-1')
 
 # Filter for 'Active' status
 bse_mapping_df = bse_mapping_df[bse_mapping_df['Status'] == 'Active']
