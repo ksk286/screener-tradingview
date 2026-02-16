@@ -1,15 +1,20 @@
 import pandas as pd
 import numpy as np
+import os
 
 # --- File Paths ---
-# Define file paths for clarity and easier modification
-SCREENER_PATH = '/Users/ashwinraghavan/Downloads/query-results.csv'
-BSE_MAPPING_PATH = 'bse_mapping.csv'
-OUTPUT_PATH = '/Users/ashwinraghavan/Downloads/Weekend.txt'
+# Define file paths relative to the script location for portability
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+# Data files are expected in the parent directory of the script
+PARENT_DIR = os.path.dirname(SCRIPT_DIR)
+
+SCREENER_PATH = os.path.join(PARENT_DIR, 'query-results.csv')
+BSE_MAPPING_PATH = os.path.join(SCRIPT_DIR, 'bse_mapping.csv')
+OUTPUT_PATH = os.path.join(PARENT_DIR, 'Weekend.txt')
 
 # --- Step 1: Read and Prepare Screener Data ---
 # Read the main data. Specify 'BSE Code' as string to prevent float/merge errors.
-screener_df = pd.read_csv(SCREENER_PATH, dtype={'BSE Code': str})
+screener_df = pd.read_csv(SCREENER_PATH, dtype={'BSE Code': str}, encoding='latin1')
 
 # Select and sort by Market Capitalization
 screener_df = screener_df[['Name', 'BSE Code', 'NSE Code', 'Market Capitalization']]
@@ -17,7 +22,7 @@ screener_df = screener_df.sort_values(by='Market Capitalization', ascending=Fals
 
 # --- Step 2: Read, Filter, and Prepare BSE Mapping Data ---
 # Read the mapping file. Specify 'Security Code' as string.
-bse_mapping_df = pd.read_csv(BSE_MAPPING_PATH, dtype={'Security Code': str})
+bse_mapping_df = pd.read_csv(BSE_MAPPING_PATH, dtype={'Security Code': str}, encoding='latin1')
 
 # Filter for 'Active' status
 bse_mapping_df = bse_mapping_df[bse_mapping_df['Status'] == 'Active']
